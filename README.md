@@ -60,12 +60,23 @@ Settings:
 - **Delete books not played for** and **Space for downloads**: older books go first
 - **Download and upload speed**, and whether to keep sharing while Shu is open
 
-## Golden Audiobooks
+## MP3 Audiobooks
 
-A source for books on [Golden Audiobooks](https://goldenaudiobooks.com), which streams them as
-MP3 files: no torrents, no account and no settings. It offers versions of catalog books the
-same way the scraper does, and you can also search it or browse what's new from Home. Mostly
-popular English books; some posts don't name the author, so those never count as a clear match.
+A source for books on [Golden Audiobooks](https://goldenaudiobooks.com),
+[Full Length Audiobooks](https://fulllengthaudiobooks.com),
+[Hot Audiobooks](https://hotaudiobooks.com) and [Book Audiobooks](https://bookaudiobooks.com),
+which stream them as MP3 files: no torrents, no account and no settings. A book posted on
+several of them is shown once. It offers versions of catalog books the same way the scraper
+does, and you can also search it or browse what's new from Home. Mostly popular English books;
+some posts don't name the author, so those never count as a clear match.
+
+## LibriVox
+
+Free public-domain audiobooks read by [LibriVox](https://librivox.org) volunteers, streamed from
+the [Internet Archive](https://archive.org), where LibriVox keeps every recording. Search by title
+or author, browse the most played and the newest recordings from Home, or let it offer versions
+of classics from the catalog. Chapters come with their names and lengths. Many books have
+several recordings ("Version 2" and so on), each read by different people.
 
 ## Development
 

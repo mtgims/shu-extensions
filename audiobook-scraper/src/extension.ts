@@ -34,11 +34,12 @@ const searchSettings: Setting[] = [
     key: 'sources',
     label: 'Search on',
     type: 'multiselect',
-    default: ['audiobookbay', 'piratebay', 'bitsearch', 'rutor', 'knaben'],
+    default: ['audiobookbay', 'piratebay', 'bitsearch', 'therarbg', 'rutor', 'knaben'],
     options: [
       { value: 'audiobookbay', label: 'AudioBook Bay' },
       { value: 'piratebay', label: 'The Pirate Bay' },
       { value: 'bitsearch', label: 'Bitsearch' },
+      { value: 'therarbg', label: 'TheRARBG' },
       { value: 'rutor', label: 'RuTor (Russian)' },
       { value: 'knaben', label: 'Knaben' },
     ],

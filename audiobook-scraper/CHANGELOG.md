@@ -2,6 +2,26 @@
 
 The extensions in this folder share their code and version.
 
+## 1.8.0 - 2026-11-28
+
+### New
+- LibriVox: free public-domain audiobooks read by volunteers, streamed from the Internet
+  Archive. Search it, browse what's popular or new, or let it offer versions of classics from
+  the catalog. Chapters come with their names and lengths
+- The scraper and Audiobook Torrents also search TheRARBG. If you changed "Search on" before,
+  tick it there to use it
+- Golden Audiobooks is now MP3 Audiobooks and also searches Full Length Audiobooks, Hot
+  Audiobooks and Book Audiobooks: the same kind of site, with nearly three times as many books
+  between them. A book posted on several shows up once
+
+### Fixed
+- A middle name no longer counts as a different author: "Mary Wollstonecraft Shelley" is
+  the Mary Shelley of the catalog
+
+### Changed
+- Search shows the first results of every site together, without further pages
+- "New on MP3 Audiobooks" mixes the newest posts of all four sites
+
 ## 1.7.0 - 2026-11-13
 
 ### New

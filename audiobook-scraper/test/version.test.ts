@@ -14,6 +14,10 @@ test('manifest, package.json, index.json and CHANGELOG agree on the version', ()
     .extensions.filter((e: { url: string }) => e.url.startsWith(`${folder}/`))
     .map((e: { version: string }) => e.version);
   const logged = read('../CHANGELOG.md').match(/^## (\S+)/m)?.[1];
-  assert.equal(listed.length, 3);
-  assert.deepEqual([manifest, ...listed, logged], [version, version, version, version, version]);
+  assert.equal(listed.length, 4);
+  const all = [manifest, ...listed, logged];
+  assert.deepEqual(
+    all,
+    all.map(() => version),
+  );
 });

@@ -13,7 +13,8 @@ import { toRelease as fromRutor } from '../src/indexers/rutor.ts';
 import { parseFeed } from '../src/indexers/torznab.ts';
 import { hashFromMagnet, magnetLink, normalizeHash, trackersOf } from '../src/magnet.ts';
 import { languageOf, mainTitle, rankReleases } from '../src/releases.ts';
-import { mergeDuplicates, rank, relevance } from '../src/search.ts';
+import { relevance } from '../src/relevance.ts';
+import { mergeDuplicates, rank } from '../src/search.ts';
 import type { Release } from '../src/types.ts';
 
 const HASH = '0f54898dc1b8e49d96e32827377f651ea6c935af';
@@ -436,6 +437,10 @@ test('releases: only a clean match is good enough to play without asking', () =>
   assert.equal(match('Dune Volumes 1 - 6 - Frank Herbert'), 'poor');
   assert.equal(match('THE WINDS OF DUNE - Brian Herbert. Scott Brick.'), 'poor');
   assert.equal(match('Summary of Dune by Frank Herbert'), 'poor');
+  const frankenstein = { title: 'Frankenstein', authors: ['Mary Shelley'] };
+  // Not someone else; the middle name still counts as an unexplained word.
+  assert.equal(match('Mary Wollstonecraft Shelley - Frankenstein', frankenstein), 'fair');
+  assert.equal(match('Percy Bysshe Shelley - Frankenstein', frankenstein), 'poor');
   const timed = { ...dune, durationMinutes: 21 * 60 };
   assert.equal(
     rankReleases([r('sample', 'Frank Herbert - Dune', 30 * 1024 * 1024)], timed)[0]?.match,

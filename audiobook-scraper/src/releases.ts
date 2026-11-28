@@ -166,8 +166,10 @@ function otherAuthor(release: Release, work: WorkQuery): boolean {
   if (!before || before.length <= 2 || latin(before) !== latin(last) || known.has(before)) {
     return false;
   }
-  // "Joanne Rowling" for "J. K. Rowling" is the same person.
+  // "Joanne Rowling" for "J. K. Rowling" is the same person, and so is a middle name after
+  // the first one: "Mary Wollstonecraft Shelley" for "Mary Shelley".
   const first = words(author)[0] ?? '';
+  if (first.length > 1 && list[at - 2] === first) return false;
   return !(first.length === 1 && before.startsWith(first));
 }
 

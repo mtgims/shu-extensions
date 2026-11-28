@@ -4,11 +4,20 @@ import { bitsearch } from './indexers/bitsearch.ts';
 import { knaben } from './indexers/knaben.ts';
 import { piratebay } from './indexers/piratebay.ts';
 import { rutor } from './indexers/rutor.ts';
+import { therarbg } from './indexers/therarbg.ts';
 import { torznab } from './indexers/torznab.ts';
 import type { Indexer } from './indexers/types.ts';
+import { relevance } from './relevance.ts';
 import type { Release } from './types.ts';
 
-const INDEXERS: Record<string, Indexer> = { audiobookbay, piratebay, bitsearch, rutor, knaben };
+const INDEXERS: Record<string, Indexer> = {
+  audiobookbay,
+  piratebay,
+  bitsearch,
+  therarbg,
+  rutor,
+  knaben,
+};
 
 /** No single site may hold up a search longer than this. */
 const INDEXER_TIMEOUT = 10_000;
@@ -37,15 +46,6 @@ export function mergeDuplicates(list: Release[]): Release[] {
     seen.size ??= r.size;
   }
   return [...byId.values()];
-}
-
-const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-
-/** Share of the query's words found in the title, from 0 to 1. */
-export function relevance(title: string, query: string): number {
-  const inTitle = new Set(words(title));
-  const wanted = words(query);
-  return wanted.length === 0 ? 1 : wanted.filter((w) => inTitle.has(w)).length / wanted.length;
 }
 
 /**
