@@ -3,6 +3,7 @@ import { NotReadyError } from './debrid/types.ts';
 import { chapters, type FileTarget } from './files.ts';
 import { formatSize } from './format.ts';
 import { cached, HttpError, host } from './host.ts';
+import { parseChapterId } from './ids.ts';
 import { magnetLink } from './magnet.ts';
 import { loadRelease } from './release.ts';
 import { findReleases, type WorkQuery } from './releases.ts';
@@ -136,17 +137,24 @@ export function makeExtension(options: ExtensionOptions) {
       if (services.length === 0) {
         return { sources: [], message: options.noServiceMessage };
       }
-      const release = await loadRelease(bookId);
-      const hash = release.infoHash;
-      const file = release.files?.find((f) => String(f.idx) === chapterId);
-      const audio = chapters(release.files ?? []);
+      const fromId = parseChapterId(chapterId);
+      // Chapter ids from 1.8.1 on carry the hash: they play even when the book's page is down.
+      const release = await loadRelease(bookId).catch((err) => {
+        if (fromId.hash) return undefined;
+        throw err;
+      });
+      const hash = release?.infoHash ?? (fromId.hash as string);
+      const file = release?.files?.find((f) => String(f.idx) === fromId.idx);
+      const audio = chapters(release?.files ?? []);
       const position = file ? audio.indexOf(file) : -1;
-      const target: FileTarget = {
-        name: file?.name,
-        size: file?.size,
-        position: position >= 0 ? position : undefined,
-        count: position >= 0 ? audio.length : undefined,
-      };
+      const target: FileTarget = release
+        ? {
+            name: file?.name,
+            size: file?.size,
+            position: position >= 0 ? position : undefined,
+            count: position >= 0 ? audio.length : undefined,
+          }
+        : (fromId.target ?? {});
 
       // Cache state changes rarely; checking once per book (not per chapter) saves requests.
       const flags = await Promise.all(
@@ -160,7 +168,7 @@ export function makeExtension(options: ExtensionOptions) {
             : Promise.resolve(null),
         ),
       );
-      const size = formatSize(file?.size ?? release.size);
+      const size = formatSize(file?.size ?? target.size ?? release?.size);
       return {
         sources: services.map(({ service }, i) => {
           const isCached = flags[i];
@@ -169,8 +177,8 @@ export function makeExtension(options: ExtensionOptions) {
           const data: ResolveData = {
             service: service.id,
             hash,
-            title: release.title,
-            trackers: release.trackers,
+            title: release?.title,
+            trackers: release?.trackers,
             target,
           };
           return {

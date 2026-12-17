@@ -2,6 +2,16 @@
 
 The extensions in this folder share their code and version.
 
+## 1.8.1 - 2026-12-18
+
+### Fixed
+- An AudioBook Bay book you're listening to no longer stops when the site is down for a few
+  minutes. Books opened from now on remember their torrent in their chapters and don't need
+  the site to play at all
+- When AudioBook Bay can't be reached, the message says so in plain words instead of showing
+  the site's error page
+- A book's torrent details are kept for a month instead of a day
+
 ## 1.8.0 - 2026-11-28
 
 ### New

@@ -1,5 +1,6 @@
 import { basename, chapters } from './files.ts';
 import { audioTags, formatSize } from './format.ts';
+import { chapterId } from './ids.ts';
 import type { Release } from './types.ts';
 
 /** Book and chapter objects as the app expects them (see the app's docs/EXTENSIONS.md). */
@@ -43,12 +44,17 @@ export function toBook(r: Release) {
   // Without a usable file list there is one chapter: the whole torrent (its largest audio file).
   const bookChapters =
     files.length > 0
-      ? files.map((f) => ({
-          id: String(f.idx),
+      ? files.map((f, position) => ({
+          id: chapterId(f.idx, r.infoHash, {
+            name: f.name,
+            size: f.size,
+            position,
+            count: files.length,
+          }),
           title: chapterTitle(f.name),
           size: f.size,
         }))
-      : [{ id: '-1', title: r.title, size: r.size }];
+      : [{ id: chapterId(-1, r.infoHash), title: r.title, size: r.size }];
   return {
     ...toSummary(r),
     description: r.description,

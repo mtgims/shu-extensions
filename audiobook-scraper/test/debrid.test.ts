@@ -66,3 +66,34 @@ test('AllDebrid: a failed download is an error, not "still downloading"', async 
   answer = status(1, 'Downloading');
   await assert.rejects(alldebrid.resolve('key', 'magnet:', HASH, {}), NotReadyError);
 });
+
+test('AudioBook Bay down: chapters with the hash in their id still play, others say why', async () => {
+  const { makeExtension } = await import('../src/extension.ts');
+  const { useServices } = await import('../src/services.ts');
+  const { abbId } = await import('../src/ids.ts');
+  useServices({ realdebrid });
+  (globalThis as unknown as { host: { settings: object } }).host.settings = { realdebrid: 'key' };
+  const ext = makeExtension({
+    id: 'x',
+    name: 'x',
+    description: '',
+    updateUrl: '',
+    settings: [],
+    noServiceMessage: '',
+  });
+  answer = (url) => {
+    if (url.includes('/abss/'))
+      return { status: 503, body: '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0' };
+    throw new Error(`unexpected ${url}`);
+  };
+  const book = abbId('spider-10');
+  const list = await ext.sources(book, `3:${HASH}:9:16:1000:Disc/10.mp3`);
+  assert.deepEqual(list.sources[0]?.resolve, {
+    service: 'realdebrid',
+    hash: HASH,
+    title: undefined,
+    trackers: undefined,
+    target: { position: 9, count: 16, size: 1000, name: 'Disc/10.mp3' },
+  });
+  await assert.rejects(ext.sources(book, '3'), /AudioBook Bay isn't answering \(HTTP 503\)/);
+});

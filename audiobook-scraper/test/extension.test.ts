@@ -6,7 +6,7 @@ import { toBook, toSummary } from '../src/books.ts';
 import { flattenTree } from '../src/debrid/alldebrid.ts';
 import { chapters, naturalCompare, pickFile } from '../src/files.ts';
 import { audioTags, formatSize, parseSize } from '../src/format.ts';
-import { abbId, hashId, parseId, tpbId } from '../src/ids.ts';
+import { abbId, chapterId, hashId, parseChapterId, parseId, tpbId } from '../src/ids.ts';
 import { toRelease as fromKnaben } from '../src/indexers/knaben.ts';
 import { toRelease as fromTpb } from '../src/indexers/piratebay.ts';
 import { toRelease as fromRutor } from '../src/indexers/rutor.ts';
@@ -187,12 +187,22 @@ test('books: chapters in order, whole-torrent fallback, credits split', () => {
       { idx: 2, name: 'b/01.mp3', size: 1 },
     ],
   };
-  assert.deepEqual(
-    toBook(release).chapters.map((c) => c.id),
-    ['2', '0'],
-  );
+  const ids = toBook(release).chapters.map((c) => c.id);
+  assert.deepEqual(ids, [`2:${HASH}:0:2:1:b/01.mp3`, `0:${HASH}:1:2:1:b/02.mp3`]);
+  // The id alone is enough to play the chapter when the book's page is down.
+  assert.deepEqual(parseChapterId(ids[1] as string), {
+    idx: '0',
+    hash: HASH,
+    target: { position: 1, count: 2, size: 1, name: 'b/02.mp3' },
+  });
+  assert.deepEqual(parseChapterId('7'), { idx: '7' });
+  assert.deepEqual(parseChapterId(chapterId(3, HASH, { name: 'a:b.mp3' })).target?.name, 'a:b.mp3');
   assert.deepEqual(
     toBook({ ...release, files: undefined }).chapters.map((c) => c.id),
+    [`-1:${HASH}::::`],
+  );
+  assert.deepEqual(
+    toBook({ ...release, infoHash: undefined, files: undefined }).chapters.map((c) => c.id),
     ['-1'],
   );
   const summary = toSummary(release);

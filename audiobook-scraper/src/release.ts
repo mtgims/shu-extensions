@@ -1,4 +1,4 @@
-import { host } from './host.ts';
+import { HttpError, host } from './host.ts';
 import { parseId } from './ids.ts';
 import { postDetails } from './indexers/audiobookbay.ts';
 import { torrentFiles } from './indexers/piratebay.ts';
@@ -26,7 +26,8 @@ async function findFiles(release: LoadedRelease): Promise<TorrentFile[] | undefi
 
 /**
  * Everything known about a book: what the search saw, plus the AudioBook Bay post and the
- * file list, which are only fetched when someone opens it. Cached for a day.
+ * file list, which are only fetched when someone opens it. Kept for a month: a post's torrent
+ * doesn't change.
  */
 export async function loadRelease(bookId: string): Promise<LoadedRelease> {
   const loaded = await host.cache.get<LoadedRelease>(`loaded:${bookId}`);
@@ -45,7 +46,14 @@ export async function loadRelease(bookId: string): Promise<LoadedRelease> {
   } else if (id.kind === 'h') {
     release.infoHash = id.hash;
   } else if (!release.infoHash) {
-    const post = await postDetails(id.slug);
+    const post = await postDetails(id.slug).catch((err) => {
+      if (err instanceof HttpError) {
+        throw new Error(
+          `AudioBook Bay isn't answering (HTTP ${err.status}). Try again in a few minutes.`,
+        );
+      }
+      throw err;
+    });
     // What the listing showed wins; the post fills in the rest (hash, files, credits).
     release = { ...definedOnly(post), ...definedOnly(release) } as Release;
   }
@@ -53,6 +61,6 @@ export async function loadRelease(bookId: string): Promise<LoadedRelease> {
   const result = release as LoadedRelease;
   result.files ??= await findFiles(result);
   // Without files, ask again next time: a debrid service may have the list by then.
-  if (result.files) await host.cache.set(`loaded:${bookId}`, result, 24 * 3600);
+  if (result.files) await host.cache.set(`loaded:${bookId}`, result, 30 * 24 * 3600);
   return result;
 }
